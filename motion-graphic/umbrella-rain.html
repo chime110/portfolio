@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字母雨</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #d9d2c3; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920" role="img" aria-label="米白色纸面上，一把黑色蜡笔伞立在灰蓝色水面上"></canvas>
+<script>
+const W = 1080, H = 1920;
+const WATER_FILL = 0.32; // 水的填充浓度，0 = 只有线条
+
+// 场景几何：后续的雨滴碰撞、入水都以这里为准
+const SCENE = {
+  waterY: 1275,
+  apex: { x: 540, y: 765 },
+  rim: [[275, 1006], [448, 1013], [632, 1013], [805, 1006]],
+  poleBottom: 1345
+};
+
+// ---------- 工具 ----------
+let seed = 20261;
+const rnd = () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const jit = a => (rnd() - 0.5) * 2 * a;
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+function layer() {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  return c.getContext('2d', { willReadFrequently: true });
+}
+
+function valueNoise(cellX, cellY) {
+  const gw = Math.ceil(W / cellX) + 2, gh = Math.ceil(H / cellY) + 2;
+  const g = new Float32Array(gw * gh).map(rnd);
+  const out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const fy = y / cellY, y0 = fy | 0, ty = fy - y0, sy = ty * ty * (3 - 2 * ty);
+    for (let x = 0; x < W; x++) {
+      const fx = x / cellX, x0 = fx | 0, tx = fx - x0, sx = tx * tx * (3 - 2 * tx);
+      const i = y0 * gw + x0;
+      const a = g[i] + (g[i + 1] - g[i]) * sx;
+      const b = g[i + gw] + (g[i + gw + 1] - g[i + gw]) * sx;
+      out[y * W + x] = a + (b - a) * sy;
+    }
+  }
+  return out;
+}
+
+// ---------- 纸张：同一份凹凸既决定纸的明暗，也决定蜡笔哪里挂得住色 ----------
+const tooth = new Float32Array(W * H);
+const cloud = valueNoise(260, 260);
+{
+  const a = valueNoise(3.2, 3.2), b = valueNoise(7, 6), c = valueNoise(22, 3);
+  for (let i = 0; i < tooth.length; i++) {
+    const v = a[i] * 0.5 + b[i] * 0.27 + c[i] * 0.13 + rnd() * 0.1;
+    tooth[i] = clamp01((v - 0.5) * 1.9 + 0.5);
+  }
+}
+
+function makePaper() {
+  const ctx = layer(), img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    const n = tooth[Math.max(0, y - 1) * W + Math.max(0, x - 1)];
+    const s = (tooth[i] - n) * 26 + (cloud[i] - 0.5) * 9 + (rnd() - 0.5) * 4;
+    d[i * 4] = 240 + s; d[i * 4 + 1] = 234 + s; d[i * 4 + 2] = 220 + s * 0.95; d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  // 细小纤维
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 420; k++) {
+    const x = rnd() * W, y = rnd() * H, r = rnd() * 6.28, l = 6 + rnd() * 20;
+    ctx.strokeStyle = rnd() < 0.5 ? 'rgba(120,100,70,.13)' : 'rgba(255,253,245,.4)';
+    ctx.lineWidth = 0.6 + rnd() * 0.7;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(r) * l * .5 + jit(5), y + Math.sin(r) * l * .5 + jit(5), x + Math.cos(r) * l, y + Math.sin(r) * l);
+    ctx.stroke();
+  }
+  return ctx.canvas;
+}
+
+// 把"笔压"图层转成蜡笔颗粒：压力盖过纸的凸起处才上色
+function crayon(ctx, [r, g, b], { soft = 0.2, gain = 1.15, alpha = 1 } = {}) {
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < W * H; i++) {
+    const p = d[i * 4 + 3] / 255;
+    if (!p) continue;
+    const t = clamp01((p * gain - tooth[i]) / soft);
+    const v = (tooth[i] - 0.5) * 14;
+    d[i * 4] = r + v; d[i * 4 + 1] = g + v; d[i * 4 + 2] = b + v;
+    d[i * 4 + 3] = 255 * alpha * t * t * (3 - 2 * t);
+  }
+  ctx.putImageData(img, 0, 0);
+  return ctx.canvas;
+}
+
+// 手绘线：沿点列走，带抖动和忽轻忽重
+function handLine(ctx, pts, width, press, wob = 2, passes = 2) {
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (let p = 0; p < passes; p++) {
+    const f = 0.02 + rnd() * 0.02, ph = rnd() * 9, ox = jit(wob), oy = jit(wob);
+    for (let i = 1; i < pts.length; i++) {
+      const w = k => [pts[k][0] + ox + Math.sin(k * f * 9 + ph) * wob, pts[k][1] + oy + Math.cos(k * f * 7 + ph) * wob];
+      ctx.strokeStyle = `rgba(0,0,0,${press * (0.8 + rnd() * 0.3)})`;
+      ctx.lineWidth = width * (0.8 + rnd() * 0.35);
+      ctx.beginPath(); ctx.moveTo(...w(i - 1)); ctx.lineTo(...w(i)); ctx.stroke();
+    }
+  }
+}
+const quad = (a, c, b, n = 36) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n, u = 1 - t;
+  return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+});
+
+// ---------- 伞 ----------
+const A = [SCENE.apex.x, SCENE.apex.y];
+const ribs = SCENE.rim.map(([x, y]) => {
+  const dx = x - A[0];
+  return quad(A, [A[0] + dx * 0.86, A[1] + 22 + Math.abs(dx) * 0.05], [x, y]);
+});
+const scallops = SCENE.rim.slice(1).map((b, i) => {
+  const a = SCENE.rim[i];
+  return quad(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 34], b, 20);
+});
+const trace = (ctx, pts, first = true) => pts.forEach((p, i) => i || !first ? ctx.lineTo(...p) : ctx.moveTo(...p));
+
+function makeUmbrella() {
+  const ctx = layer();
+  // 伞柄、伞尖
+  handLine(ctx, quad([541, 960], [539, 1120], [540, SCENE.waterY]), 8, 0.85, 1.2, 3);
+  handLine(ctx, quad([540, SCENE.waterY], [541, 1310], [540, SCENE.poleBottom], 12), 7, 0.42, 1, 1); // 水下部分变淡
+  handLine(ctx, quad([540, 744], [541, 756], [540, 772], 6), 8, 0.9, 1.2, 3);
+
+  // 每片伞面单独涂：平涂打底 + 顺着伞骨来回涂
+  scallops.forEach((sc, k) => {
+    const L = ribs[k], R = ribs[k + 1];
+    ctx.save();
+    ctx.beginPath(); trace(ctx, L); trace(ctx, sc, false); trace(ctx, [...R].reverse(), false); ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill();
+    for (let s = 0; s < 34; s++) {
+      const m = rnd(), i0 = Math.floor(rnd() * 14), i1 = 24 + Math.floor(rnd() * 13), pts = [];
+      for (let i = i0; i <= i1; i++) pts.push([L[i][0] + (R[i][0] - L[i][0]) * m, L[i][1] + (R[i][1] - L[i][1]) * m]);
+      handLine(ctx, pts, 9 + rnd() * 9, 0.3 + rnd() * 0.25, 4, 1);
+    }
+    ctx.restore();
+  });
+
+  // 外轮廓：几遍不完全重合的线
+  handLine(ctx, ribs[0], 7, 0.8, 2, 2);
+  handLine(ctx, ribs[ribs.length - 1], 7, 0.8, 2, 2);
+  scallops.forEach(s => handLine(ctx, s, 6, 0.8, 1.6, 2));
+  return crayon(ctx, [24, 23, 23]);
+}
+
+// ---------- 水：几层可无缝循环的蜡笔纹理，各以不同速度向右流 ----------
+const BLEND = 120, PERIOD = W - BLEND;
+// 把一层纹理首尾交叠淡化，做成周期为 PERIOD 的循环图
+function loopTile(src) {
+  const part = (dx, from, to) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.drawImage(src, dx, 0);
+    x.globalCompositeOperation = 'destination-in';
+    const g = x.createLinearGradient(0, 0, BLEND, 0);
+    g.addColorStop(0, `rgba(0,0,0,${from})`); g.addColorStop(1, `rgba(0,0,0,${to})`);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    return c;
+  };
+  const one = document.createElement('canvas'); one.width = PERIOD; one.height = H;
+  const o = one.getContext('2d');
+  o.drawImage(part(0, 0, 1), 0, 0);
+  o.globalCompositeOperation = 'lighter';
+  o.drawImage(part(-PERIOD, 1, 0), 0, 0);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.drawImage(one, 0, 0); x.drawImage(one, PERIOD, 0);
+  return c;
+}
+
+function makeBody() {
+  const body = layer();
+  body.beginPath(); body.rect(0, SCENE.waterY, W, H); body.clip();
+  const g = body.createLinearGradient(0, SCENE.waterY, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(1, 'rgba(0,0,0,.92)');
+  body.fillStyle = g; body.fillRect(0, 0, W, H);
+  for (let k = 0; k < 200; k++) {
+    const y = SCENE.waterY + rnd() * (H - SCENE.waterY), x = rnd() * W - 150, l = 160 + rnd() * 480;
+    handLine(body, quad([x, y], [x + l / 2, y + jit(12)], [x + l, y + jit(8)], 14), 8 + rnd() * 12, 0.1 + rnd() * 0.2, 3, 1);
+  }
+  return loopTile(crayon(body, [92, 124, 160], { soft: 0.5, gain: 1.35, alpha: 1 - Math.sqrt(1 - WATER_FILL) }));
+}
+const LINE = [78, 98, 114];
+function makeEdge() {
+  const line = layer(), pts = [];
+  for (let x = -10; x <= W + 10; x += 10) pts.push([x, SCENE.waterY]);
+  handLine(line, pts, 5, 0.62, 1.6, 2);
+  return loopTile(crayon(line, LINE));
+}
+function makeDashes(top, bottom, count) {
+  const line = layer();
+  for (let k = 0; k < count; k++) {
+    const l = 45 + rnd() * 120, x = BLEND + rnd() * (PERIOD - BLEND - l), y = top + (k + rnd()) / count * (bottom - top);
+    handLine(line, quad([x, y], [x + l / 2, y + 8], [x + l, y], 14), 4, 0.42 + rnd() * .1, 1.2, 1);
+  }
+  return loopTile(crayon(line, LINE));
+}
+function makeRing() {
+  const line = layer(), y = SCENE.waterY;
+  handLine(line, quad([444, y + 18], [540, y + 44], [636, y + 18], 26), 4.5, 0.6, 1.2, 1);
+  return crayon(line, LINE);
+}
+
+// ---------- 分层：字母画在"纸+伞"之上、"水"之下 ----------
+// 复制到普通画布，避免逐像素读取用的画布拖慢每帧绘制
+function bake(...sources) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  sources.forEach(s => x.drawImage(s, 0, 0));
+  return c;
+}
+const back = bake(makePaper(), makeUmbrella());
+// speed：像素/秒；sway：跟随水面起伏的程度，越深越弱
+const Y = SCENE.waterY;
+const FLOW = [
+  { img: makeBody(), speed: 7, sway: 1, top: Y - 20, bottom: H },
+  { img: makeBody(), speed: 13, sway: 1, top: Y - 20, bottom: H },
+  { img: makeDashes(Y + 45, Y + 190, 11), speed: 18, sway: 0.8, top: Y + 30, bottom: Y + 215 },
+  { img: makeDashes(Y + 215, Y + 400, 9), speed: 12, sway: 0.5, top: Y + 215, bottom: Y + 425 },
+  { img: makeDashes(Y + 425, Y + 620, 7), speed: 8, sway: 0.3, top: Y + 425, bottom: H },
+  { img: makeEdge(), speed: 15, sway: 1, top: Y - 20, bottom: Y + 20 }
+];
+const ring = bake(makeRing());
+const stage = document.getElementById('stage').getContext('2d');
+
+// ---------- 可调参数 ----------
+const RAIN = {
+  perSecond: 24,         // 每秒落下几个字母
+  size: [2, 4.5],      // 雨滴字母的像素格大小范围，每个随机
+  smallSize: [1.5, 3], // 溅开的小字母大小范围，每个随机，且一定比原字母小
+  shatter: 0.5,        // 砸到伞上碎成黑色小粒子的比例，其余裂成小字母
+  spread: 60,          // 字母在水里散开的最快速度（像素/秒）
+  current: 4,          // 水流对字母的影响（像素/秒）
+  lifetime: 15,        // 字母从入水到完全消失的秒数（每个上下浮动 1.5 秒）
+  fadeTime: 10,        // lifetime 的最后多少秒用来边下沉边淡去
+};
+const G = 900;         // 空中重力
+const GW = 430;        // 水中重力
+const INK = '#546d84';  // 字母和碎粒子的灰蓝色
+
+// ---------- 5×7 像素字体 ----------
+const FONT = {
+  A: '0E11111F111111', B: '1E11111E11111E', C: '0E11101010110E', D: '1E11111111111E', E: '1F10101E10101F',
+  F: '1F10101E101010', G: '0E11101711110F', H: '1111111F111111', I: '0E04040404040E', J: '0702020202120C',
+  K: '11121418141211', L: '1010101010101F', M: '111B1515111111', N: '11111915131111', O: '0E11111111110E',
+  P: '1E11111E101010', Q: '0E11111115120D', R: '1E11111E141211', S: '0F10100E01011E', T: '1F040404040404',
+  U: '1111111111110E', V: '11111111110A04', W: '1111111515150A', X: '11110A040A1111', Y: '11110A04040404',
+  Z: '1F01020408101F'
+};
+const GLYPHS = Object.entries(FONT).map(([ch, hex]) => {
+  const px = [];
+  for (let r = 0; r < 7; r++) {
+    const row = parseInt(hex.slice(r * 2, r * 2 + 2), 16);
+    for (let c = 0; c < 5; c++) if (row & (16 >> c)) px.push([c, r]);
+  }
+  return { ch, px };
+});
+const sprites = new Map();
+function sprite(g, cell) {
+  const key = g.ch + cell;
+  if (!sprites.has(key)) {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(5 * cell); c.height = Math.ceil(7 * cell);
+    const x = c.getContext('2d');
+    x.fillStyle = INK;
+    const e = v => Math.round(v * cell); // 对齐整数像素，保持边缘锐利
+    g.px.forEach(([a, b]) => x.fillRect(e(a), e(b), e(a + 1) - e(a), e(b + 1) - e(b)));
+    sprites.set(key, c);
+  }
+  return sprites.get(key);
+}
+
+const R = (a, b) => a + Math.random() * (b - a);
+const half = v => Math.round(v * 2) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- 伞面：由画伞的同一条曲线得出 ----------
+const rimL = SCENE.rim[0][0], rimR = SCENE.rim[SCENE.rim.length - 1][0];
+const dome = new Float32Array(W).fill(Infinity);
+[ribs[0], ribs[ribs.length - 1]].forEach(pts => {
+  for (let i = 1; i < pts.length; i++) {
+    const [p, q] = pts[i - 1][0] < pts[i][0] ? [pts[i - 1], pts[i]] : [pts[i], pts[i - 1]];
+    for (let x = Math.ceil(p[0]); x <= q[0]; x++) dome[x] = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0] || 1);
+  }
+});
+const domeY = x => { x = Math.round(x); return x < rimL || x > rimR ? Infinity : dome[x]; };
+// 指向伞外的法线
+function domeNormal(x) {
+  x = Math.max(rimL + 5, Math.min(rimR - 5, Math.round(x)));
+  const s = (dome[x + 4] - dome[x - 4]) / 8, l = Math.hypot(s, 1);
+  return [s / l, -1 / l];
+}
+// 碰到伞面时返回应停留的高度
+function domeHit(o) {
+  if (o.x < rimL - o.hw || o.x > rimR + o.hw) return null;
+  const top = Math.min(domeY(o.x - o.hw * 0.7), domeY(o.x), domeY(o.x + o.hw * 0.7));
+  const bottom = o.y + o.hh;
+  return bottom >= top && bottom < top + 45 ? top - o.hh : null;
+}
+
+// ---------- 水面：一排弹簧，落水处被砸下去再向两边传开 ----------
+const DX = 4, N = W / DX + 1;
+const wh = new Float32Array(N), wv = new Float32Array(N);
+let time = 0;
+const idx = x => Math.max(0, Math.min(N - 1, Math.round(x / DX)));
+// 三道不同长短的波都向右行进
+const lift = x => wh[idx(x)] + Math.sin(x * 0.0065 - time * 0.22) * 5 + Math.sin(x * 0.013 - time * 0.45 + 1) * 4.5 + Math.sin(x * 0.029 - time * 0.8) * 2;
+const level = x => SCENE.waterY + lift(x);
+function poke(x, force, radius) {
+  const c = idx(x), r = Math.ceil(radius / DX);
+  for (let i = -r * 2; i <= r * 2; i++) if (wv[c + i] !== undefined) wv[c + i] += force * Math.exp(-i * i / (r * r));
+}
+function stepWater(dt) {
+  for (let i = 0; i < N; i++) {
+    const l = wh[Math.max(0, i - 1)], r = wh[Math.min(N - 1, i + 1)];
+    wv[i] += ((l + r - 2 * wh[i]) * 2600 - wh[i] * 45 - wv[i] * 2.6) * dt;
+  }
+  for (let i = 0; i < N; i++) wh[i] = Math.max(-24, Math.min(24, wh[i] + wv[i] * dt));
+}
+
+// ---------- 字母与粒子 ----------
+let letters = [], bits = [];
+function addLetter(g, cell, x, y, vx, vy, drop) {
+  letters.push({
+    g, cell, x, y, vx, vy, drop, hw: cell * 2.5, hh: cell * 3.5,
+    a: 0, va: drop ? 0 : R(-7, 7), wet: 0, afloat: 0, life: RAIN.lifetime + R(-1.5, 1.5), fade: 1,
+    ph: R(0, 6.28), vt: 460 + cell * 60, soak: R(0.5, 1.1), roam: R(-16, 16), heavy: R(0.72, 0.95) // 消散时下沉的快慢，让字母在不同深度积蓄
+  });
+}
+function addBit(x, y, vx, vy, size, color) {
+  bits.push({ x, y, vx, vy, hw: size / 2, hh: size / 2, size, color, wet: 0, fade: 1 });
+}
+function spawn() {
+  const cell = half(RAIN.size[0] + (RAIN.size[1] - RAIN.size[0]) * Math.random());
+  addLetter(pick(GLYPHS), cell, R(cell * 3, W - cell * 3), -cell * 4, R(-12, 12), R(260, 420), true);
+}
+
+// 雨滴砸在伞上
+function burst(o) {
+  const [nx, ny] = domeNormal(o.x), out = o.x < SCENE.apex.x ? -1 : 1;
+  const tx = Math.abs(ny) * out, ty = Math.abs(nx);
+  if (Math.random() < RAIN.shatter) {
+    // 字母自己的每个像素飞散开
+    o.g.px.forEach(([c, r]) => {
+      const n = R(60, 330), t = R(-90, 190);
+      addBit(o.x + (c - 2) * o.cell, o.y + (r - 3) * o.cell, nx * n + tx * t + R(-50, 50), ny * n + ty * t, o.cell * R(0.55, 1), INK);
+    });
+  } else {
+    const count = Math.random() < 0.5 ? 2 : 3;
+    for (let i = 0; i < count; i++) {
+      const n = R(210, 390), t = R(-50, 210);
+      addLetter(i ? pick(GLYPHS) : o.g, half(R(RAIN.smallSize[0], Math.max(RAIN.smallSize[0], Math.min(RAIN.smallSize[1], o.cell * 0.7)))), o.x + (i - 1) * o.cell * 2, o.y,
+        nx * n + tx * t + R(-40, 40), ny * n + ty * t, false);
+    }
+    for (let i = 0; i < 4; i++) addBit(o.x, o.y + o.hh, nx * R(80, 260) + R(-130, 130), ny * R(80, 260), R(2, 3.5), INK);
+  }
+}
+// 溅开的碎片再次落到伞面：小弹一下，然后顺着伞面滑走
+function bounce(o, y) {
+  const [nx, ny] = domeNormal(o.x), vn = o.vx * nx + o.vy * ny;
+  o.y = Math.min(o.y, y);
+  if (vn < 0) { o.vx -= 1.35 * vn * nx; o.vy -= 1.35 * vn * ny; }
+  o.vx += (o.x < SCENE.apex.x ? -1 : 1) * 5;
+  if (o.va) o.va = o.vx * 0.03;
+}
+function splash(o) {
+  const power = Math.min(1, o.vy * o.cell / 4500);
+  poke(o.x, 14 + power * 75, 8 + o.cell * 3);
+  const n = 2 + Math.round(power * 6);
+  for (let i = 0; i < n; i++) addBit(o.x + R(-o.hw, o.hw), level(o.x) - 4, R(-110, 110), -R(90, 170 + power * 210), R(2.5, 4.5), '#4e6272');
+}
+
+// 散开：统计水中字母的疏密，让每个字母从密处缓缓漂向疏处
+const BIN = 40, BINS = W / BIN, crowd = new Float32Array(BINS);
+function measureCrowd() {
+  crowd.fill(0);
+  for (const o of letters) if (o.wet) {
+    const c = Math.floor(o.x / BIN);
+    for (let k = -5; k <= 5; k++) {
+      let i = c + k;
+      if (i < 0) i = -1 - i; else if (i >= BINS) i = 2 * BINS - 1 - i; // 画面边缘反射，不把字母推出去
+      if (i >= 0 && i < BINS) crowd[i] += (6 - Math.abs(k)) * o.fade;
+    }
+  }
+}
+function spread(x) {
+  const c = Math.max(0, Math.min(BINS - 1, Math.floor(x / BIN)));
+  const l = crowd[Math.max(0, c - 2)], r = crowd[Math.min(BINS - 1, c + 2)];
+  return RAIN.spread * Math.max(-1, Math.min(1, 1.6 * (l - r) / (l + r + 30)));
+}
+
+function step(dt) {
+  measureCrowd();
+  time += dt;
+  if (Math.random() < RAIN.perSecond * dt) spawn();
+  stepWater(dt);
+
+  for (const o of letters) {
+    const surf = level(o.x), sub = clamp01((o.y + o.hh - surf) / (o.hh * 2)); // 没入水中的比例
+    if (!o.wet && sub > 0) { splash(o); o.wet = 1e-6; o.va += R(-2.5, 2.5); }
+
+    if (!o.wet) {
+      // 空中：重力与空气阻力平衡出终端速度
+      o.vy += G * (1 - Math.max(0, o.vy) / o.vt) * dt;
+      o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt;
+      const y = domeHit(o);
+      if (y !== null) {
+        if (o.drop) { o.y = y; burst(o); o.dead = true; } else bounce(o, y);
+      }
+    } else {
+      // 水中：先被冲力带下去，吸到的空气慢慢托住它，再浮上来
+      o.wet += dt;
+      if (!o.fadeRate && o.wet > o.life - RAIN.fadeTime && o.afloat > 0.8) o.fadeRate = 1 / Math.max(1, o.life - o.wet);
+      const leaving = o.fadeRate > 0;
+      const buoy = leaving ? o.heavy : 0.7 + 1.2 * clamp01((o.wet - o.soak * 0.5) / o.soak);
+      const drag = 0.5 + 2.9 * sub;
+      o.vy += (GW * (1 - buoy * sub) - o.vy * drag) * dt;
+      o.vx += (Math.sin(o.wet * 2.1 + o.ph) * 34 * sub + (spread(o.x) + o.roam + RAIN.current - o.vx) * 1.6) * dt; // 散开 + 各自游荡 + 一点点水流
+      const slope = (level(o.x + 12) - level(o.x - 12)) / 24;
+      const rest = Math.max(-0.35, Math.min(0.35, slope * 1.5)) + Math.sin(o.wet * 1.7 + o.ph) * 0.13;
+      o.a = Math.atan2(Math.sin(o.a), Math.cos(o.a));
+      o.va += ((rest - o.a) * 7 - o.va * 2.6) * dt;
+      o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt;
+      if (o.wet > 1.5 && sub < 0.95) o.afloat += dt;
+      if (leaving) { o.fade -= dt * o.fadeRate; if (o.fade <= 0) o.dead = true; }
+    }
+    if (o.wet && o.x < o.hw) { o.x = o.hw; o.vx = Math.abs(o.vx) * 0.5; }
+    if (o.wet && o.x > W - o.hw) { o.x = W - o.hw; o.vx = -Math.abs(o.vx) * 0.5; }
+    if (o.x < -80 || o.x > W + 80) o.dead = true;
+  }
+  // 浮着的字母互相轻轻推开
+  const fl = letters.filter(o => o.afloat);
+  for (let i = 0; i < fl.length; i++) for (let j = i + 1; j < fl.length; j++) {
+    const a = fl[i], b = fl[j], d = b.x - a.x, gap = a.hw + b.hw + 12 - Math.abs(d);
+    if (gap > 0 && Math.abs(a.y - b.y) < a.hh + b.hh) {
+      const f = (d < 0 ? -1 : 1) * Math.min(gap, 24) * 14 * dt;
+      a.vx -= f; b.vx += f;
+    }
+  }
+
+  for (const b of bits) {
+    const under = b.y > level(b.x);
+    if (under && !b.wet) { b.wet = 1; if (b.color === INK) poke(b.x, 9, 6); }
+    if (b.wet) {
+      b.vy += (45 - b.vy * 4) * dt; b.vx -= b.vx * 3 * dt;
+      b.fade -= dt / (b.color === INK ? 1.8 : 0.3);
+    } else b.vy += G * (1 - Math.max(0, b.vy) / 700) * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (!b.wet) { const y = domeHit(b); if (y !== null) bounce(b, y); }
+    if (b.fade <= 0) b.dead = true;
+  }
+  letters = letters.filter(o => !o.dead);
+  bits = bits.filter(b => !b.dead);
+}
+
+function draw() {
+  const c = stage;
+  c.globalAlpha = 1;
+  c.drawImage(back, 0, 0);
+  for (const o of letters) {
+    const s = sprite(o.g, o.cell), depth = clamp01((o.y - level(o.x)) / 420);
+    c.globalAlpha = Math.max(0, o.fade * (2 - o.fade)) * (1 - depth * 0.55); // 越深越淡
+    if (o.a) {
+      c.setTransform(Math.cos(o.a), Math.sin(o.a), -Math.sin(o.a), Math.cos(o.a), o.x, o.y);
+      c.drawImage(s, -o.hw, -o.hh);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+    } else c.drawImage(s, Math.round(o.x - o.hw), Math.round(o.y - o.hh));
+  }
+  for (const b of bits) {
+    c.globalAlpha = b.fade; c.fillStyle = b.color;
+    c.fillRect(b.x - b.hw, b.y - b.hh, b.size, b.size);
+  }
+  c.globalAlpha = 1;
+  // 每层水按竖条取样：横向滚动产生流动，纵向随波起伏
+  const SW = 8, rise = new Float32Array(W / SW);
+  for (let i = 0; i < rise.length; i++) rise[i] = lift((i + 0.5) * SW);
+  for (const f of FLOW) {
+    const shift = Math.round(f.speed * time) % PERIOD, h = f.bottom - f.top;
+    for (let i = 0; i < rise.length; i++) {
+      const x = i * SW, d = rise[i] * f.sway, sx = (x - shift + PERIOD) % PERIOD;
+      c.drawImage(f.img, sx, f.top, SW, h, x, f.top + d, SW, f.bottom === H ? h - d : h);
+    }
+  }
+  // 伞柄处的涟漪：一圈圈扩开，并被水流带向下游
+  for (let k = 0; k < 3; k++) {
+    const p = (time * 0.16 + k / 3) % 1, s = 0.35 + p * 1.5, rh = 50;
+    c.globalAlpha = Math.sin(Math.PI * Math.min(1, p + 0.12)) * 0.9;
+    c.drawImage(ring, 430, Y + 8, 220, rh, 540 - 110 * s + p * 14, Y + 4 + p * 20 + lift(540), 220 * s, rh * (0.6 + p * 0.5));
+  }
+  c.globalAlpha = 1;
+}
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  const n = Math.ceil(dt * 120);
+  for (let i = 0; i < n; i++) step(dt / n);
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
