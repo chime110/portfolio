@@ -78,3 +78,16 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 .gallery-entry--vfx .gallery-label{background-size:auto calc(100% - 20px)}
 .gallery-entry--vfx .gallery-label span{right:8%;top:12%}
 .gallery-entry--vfx .gallery-label:after{bottom:0}
+
+/* One artwork-derived vector frame, sliced with intact corner patches.
+   Unlike four cropped strokes, every overrun and intersection stays connected. */
+.home-page .gallery-visual.chalk-frame:after,
+.category-motion .project-card.chalk-frame:after{
+  inset:-13px; background:none; border:74px solid transparent;
+  border-image: url("assets/concept/frame-original.svg") 115 stretch;
+}
+@media(forced-colors:active){
+  .home-page .gallery-visual.chalk-frame:after,.category-motion .project-card.chalk-frame:after{
+    inset:0;border:1px solid CanvasText;border-image:none
+  }
+}
