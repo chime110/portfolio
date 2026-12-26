@@ -35,3 +35,38 @@
 @media(max-width:700px){.wrap{width:calc(100% - 48px)}.top .wrap{min-height:72px;gap:12px;flex-wrap:wrap;padding:12px 0 16px}.brand{font-size:29px}nav{gap:21px}nav a{font-size:23px;padding-bottom:10px}.gallery-home{padding-top:36px}.gallery-grid{grid-template-columns:1fr;gap:50px;--cover-h:min(68vh,140vw,560px)}.gallery-entry{gap:20px}.gallery-entry--motion{width:min(100%,calc(var(--cover-h)*9/16))}.gallery-entry--vfx .gallery-visual{height:auto;aspect-ratio:1/1}.gallery-label{font-size:37px}.gallery-entry--motion:before,.gallery-entry--motion:after,.gallery-entry--vfx:before,.gallery-entry--vfx:after{display:none}.category-header{padding:38px 0 28px}.category-header h1{font-size:clamp(49px,10vw,75px)}.project-card{grid-template-columns:1fr}.project-preview{width:min(100%,250px);margin:0 auto}.project-info{padding:24px}.project-grid,.empty{margin-bottom:50px}}
 @media(max-width:370px){.gallery-label{font-size:31px}.brand{font-size:26px}nav a{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Artwork-derived strokes. Each edge is a single non-repeating mark, not a tiled border. */
+:root{--rule:url("assets/concept/rule.png");--underline:url("assets/concept/underline.png");--arrow:url("assets/concept/arrow.png")}
+.top .wrap{min-height:84px;padding:10px 0 15px}
+.top .wrap:after{left:8%;height:8px;background-size:100% 100%;opacity:1}
+.brand{font-size:0;display:block;width:clamp(175px,16.6vw,255px);height:clamp(36px,3.3vw,50px);background:url("assets/concept/brand.png") left center/contain no-repeat}
+nav a{font-size:0;display:block;height:clamp(36px,3.3vw,50px);padding:0 0 8px;background-position:left 0;background-repeat:no-repeat;background-size:100% auto}
+nav a:first-child{width:clamp(135px,14vw,215px);background-image:url("assets/concept/nav-motion.png")}
+nav a:nth-child(2){width:clamp(47px,4.7vw,72px);background-image:url("assets/concept/nav-vfx.png")}
+nav a:after{height:10px;bottom:0;left:7%;right:9%}
+.gallery-grid{grid-template-columns:.94fr 1.06fr;--cover-h:min(66.5vh,48vw,740px)}
+.chalk-frame:after{inset:-10px;border:0;border-image:none;background:
+ url("assets/concept/frame-top.png") center top/100% 19px no-repeat,
+ url("assets/concept/frame-bottom.png") center bottom/100% 23px no-repeat,
+ url("assets/concept/frame-left.png") left center/20px 100% no-repeat,
+ url("assets/concept/frame-right.png") right center/20px 100% no-repeat}
+.gallery-entry--motion:before{background-image:url("assets/concept/left-arc.png");opacity:1;top:12px}
+.gallery-entry--motion:after{background-image:url("assets/concept/ticks-left.png");width:55px;height:74px;opacity:1}
+.gallery-entry--vfx:before{background-image:url("assets/concept/ticks-right.png");transform:none;opacity:1}
+.gallery-entry--vfx:after{background-image:url("assets/concept/right-arc.png");width:clamp(60px,7.6vw,113px);right:calc(-1 * clamp(60px,6vw,85px));height:clamp(115px,15vw,221px);opacity:1}
+.gallery-label{display:block;font-size:0;line-height:1;position:relative;height:clamp(58px,5.5vw,85px);padding:0;background-repeat:no-repeat;background-position:left top;background-size:calc(100% - 56px) auto}
+.gallery-entry--motion .gallery-label{width:min(calc(100% + 42px),451px);max-width:none;background-image:url("assets/concept/motion.png")}
+.gallery-entry--vfx .gallery-label{width:clamp(155px,16.1vw,247px);background-image:url("assets/concept/vfx.png")}
+.gallery-label span{position:absolute;right:0;top:11%;width:clamp(43px,4.2vw,64px);height:40px;background-size:contain}
+.gallery-label:after{left:7%;bottom:0;width:43%;height:clamp(10px,1.3vw,20px);max-width:194px}
+.gallery-entry--vfx .gallery-label:after{left:4%;width:65%;max-width:174px}
+.category-motion .category-header h1,.category-vfx .category-header h1{font-size:0;display:block;height:clamp(73px,8.3vw,125px);padding-bottom:16px;background-repeat:no-repeat;background-position:left top;background-size:100% auto}
+.category-motion .category-header h1{width:min(100%,clamp(330px,41vw,630px));background-image:url("assets/concept/motion.png")}
+.category-vfx .category-header h1{width:clamp(146px,17vw,260px);background-image:url("assets/concept/vfx.png")}
+.category-header h1:after{bottom:0;height:16px}
+.project-info h2 a,.project-info p,.category-header p,.back,.project-open,.foot span,.foot a,.empty p{background-color:var(--text);background-image:url("assets/concept/ink.webp");background-repeat:repeat;background-size:100px 100px;-webkit-background-clip:text;background-clip:text;color:transparent}
+.project-info p,.category-header p,.back,.foot span,.foot a{opacity:.82}
+.project-info h2 a:hover,.back:hover,.project-open:hover,.foot a:hover{opacity:1;color:transparent}
+@media(max-width:700px){.brand{width:clamp(142px,46vw,215px);height:40px}nav{gap:22px}nav a:first-child{width:134px}nav a:nth-child(2){width:46px}nav a{height:35px}.top .wrap:after{left:0}.gallery-label{height:65px}.gallery-entry--motion .gallery-label{width:min(calc(100% + 28px),380px)}.gallery-entry--vfx .gallery-label{width:180px}.gallery-label span{height:29px;top:12%}.category-motion .category-header h1{width:min(100%,460px)}.category-vfx .category-header h1{width:145px}}
+@media(forced-colors:active){.brand,nav a,.gallery-label,.category-header h1{font-size:24px;background-image:none;color:CanvasText;width:auto;height:auto}.gallery-label span{position:static;font-size:18px;background-image:none}.project-info h2 a,.project-info p,.category-header p,.back,.project-open,.foot span,.foot a,.empty p{background:none;color:CanvasText}}
