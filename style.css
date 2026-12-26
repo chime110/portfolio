@@ -70,3 +70,11 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 .project-info h2 a:hover,.back:hover,.project-open:hover,.foot a:hover{opacity:1;color:transparent}
 @media(max-width:700px){.brand{width:clamp(142px,46vw,215px);height:40px}nav{gap:22px}nav a:first-child{width:134px}nav a:nth-child(2){width:46px}nav a{height:35px}.top .wrap:after{left:0}.gallery-label{height:65px}.gallery-entry--motion .gallery-label{width:min(calc(100% + 28px),380px)}.gallery-entry--vfx .gallery-label{width:180px}.gallery-label span{height:29px;top:12%}.category-motion .category-header h1{width:min(100%,460px)}.category-vfx .category-header h1{width:145px}}
 @media(forced-colors:active){.brand,nav a,.gallery-label,.category-header h1{font-size:24px;background-image:none;color:CanvasText;width:auto;height:auto}.gallery-label span{position:static;font-size:18px;background-image:none}.project-info h2 a,.project-info p,.category-header p,.back,.project-open,.foot span,.foot a,.empty p{background:none;color:CanvasText}}
+
+/* Keep the actual chalk line separate from the artwork and the lettering. */
+.top .wrap:after{background-size:137% 100%;background-position:left top}
+.gallery-entry--motion .gallery-visual{padding:7px;background:#10100f}
+.gallery-entry--vfx:after{right:calc(-1 * clamp(43px,4.5vw,65px));clip-path:inset(0 0 0 9px)}
+.gallery-entry--vfx .gallery-label{background-size:auto calc(100% - 20px)}
+.gallery-entry--vfx .gallery-label span{right:8%;top:12%}
+.gallery-entry--vfx .gallery-label:after{bottom:0}
