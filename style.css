@@ -143,3 +143,19 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 /* OP-06 camera: original artwork screenshot, without cropping. */
 .project-poster{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#080808}
 .category-vfx .project-preview--poster{aspect-ratio:2048/1532}
+
+/* Coarse wax deposits in the letters, without shaking or rasterizing their contours. */
+.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{
+  display:inline-block;font-weight:inherit;color:var(--text);
+  background-image:url("assets/concept/ink.webp"),url("assets/concept/ink.webp");
+  background-size:220px 220px,163px 163px;
+  background-position:7px 11px,71px 39px;
+  background-blend-mode:multiply;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  padding:0 .035em .06em 0;
+}
+.category-motion .category-header h1,.category-vfx .category-header h1{background:none;color:var(--text)}
+.gallery-entry--motion .gallery-label:hover,.gallery-entry--vfx .gallery-label:hover{color:var(--text)}
+/* Use the clean, single chalk rule for footers — no overlapping fragment. */
+.foot .wrap:before{background:url("assets/chalk/rule.png") center/100% 100% no-repeat;height:6px;opacity:.65}
+@media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{background:none;color:CanvasText}}

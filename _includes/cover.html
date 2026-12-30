@@ -8,5 +8,5 @@
   {%- endif -%}
 {%- endfor -%}
 {%- if cover -%}
-{% if include.folder == 'vfx' and cover.name == 'camera-site.html' %}<img class="project-poster" src="assets/camera/op-06.webp" alt="OP-06 camera" width="2048" height="1532" decoding="async">{% else %}<iframe src="{{ include.folder }}/{{ cover.name | uri_escape | escape }}" title="{{ cover.basename | replace: '-', ' ' | replace: '_', ' ' | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}
+{% if include.folder == '3d' and cover.name == 'camera-site.html' %}<img class="project-poster" src="assets/camera/op-06.webp" alt="OP-06 camera" width="2048" height="1532" decoding="async">{% else %}<iframe src="{{ include.folder }}/{{ cover.name | uri_escape | escape }}" title="{{ cover.basename | replace: '-', ' ' | replace: '_', ' ' | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}
 {%- endif -%}

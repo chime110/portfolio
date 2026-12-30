@@ -10,7 +10,7 @@
     {%- capture title -%}{%- for word in words -%}{{ word | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
     {%- assign href = file.name | uri_escape -%}
     {%- assign is_camera = false -%}
-    {%- if include.folder == 'vfx' and file.name == 'camera-site.html' -%}
+    {%- if include.folder == '3d' and file.name == 'camera-site.html' -%}
       {%- assign is_camera = true -%}
       {%- assign title = 'OP-06 camera' -%}
     {%- endif -%}
@@ -18,7 +18,7 @@
       <div class="project-preview{% if is_camera %} project-preview--poster{% endif %}">{% if is_camera %}<img class="project-poster" src="../assets/camera/op-06.webp" alt="OP-06 camera" loading="lazy" decoding="async" width="2048" height="1532">{% else %}<iframe src="{{ href | escape }}" title="{{ title | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}</div>
       <div class="project-info"><h2><a href="{{ href | escape }}">{{ title | escape }}</a></h2>
       {% if file.name == 'umbrella-rain.html' %}<p>Canvas animation</p>{% endif %}
-      <a class="project-open" href="{{ href | escape }}">{% if include.folder == 'motion-graphic' %}View animation{% else %}View project{% endif %} <span aria-hidden="true">↗</span></a></div>
+      <a class="project-open" href="{{ href | escape }}">{% if include.folder == '2d' %}View animation{% else %}View project{% endif %} <span aria-hidden="true">↗</span></a></div>
     </article>
   {%- endif -%}
 {%- endfor -%}
