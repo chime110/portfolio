@@ -159,3 +159,9 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 /* Use the clean, single chalk rule for footers — no overlapping fragment. */
 .foot .wrap:before{background:url("assets/chalk/rule.png") center/100% 100% no-repeat;height:6px;opacity:.65}
 @media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{background:none;color:CanvasText}}
+
+/* Keep the chalk lettering warm-white; align the accent closely below the homepage glyphs. */
+.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{filter:saturate(.55) brightness(1.23)}
+.gallery-entry--motion .gallery-label,.gallery-entry--vfx .gallery-label{padding-bottom:9px;min-height:0;gap:14px}
+.gallery-entry--motion .gallery-label:after,.gallery-entry--vfx .gallery-label:after{left:2px;bottom:3px;width:1.28em;max-width:100px;height:10px}
+@media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{filter:none}}
