@@ -175,3 +175,7 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
   padding:.035em .13em .035em .07em;margin-inline:-.07em -.1em;
 }
 @media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{filter:none;color:CanvasText}}
+
+/* The handwritten D has a deliberately joined stem and bowl; keep all other glyphs in Caveat. */
+.chalk-lettering .chalk-d{display:inline-block;width:.65em;height:.84em;vertical-align:-.12em;font-size:inherit;font-style:normal;color:transparent;background:url("assets/chalk/letter-d.svg") center/100% 100% no-repeat;margin-left:.015em;overflow:visible}
+@media(forced-colors:active){.chalk-lettering .chalk-d{background:none;color:CanvasText;width:auto;height:auto;vertical-align:baseline;font-style:normal}}
