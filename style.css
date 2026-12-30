@@ -165,3 +165,13 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 .gallery-entry--motion .gallery-label,.gallery-entry--vfx .gallery-label{padding-bottom:9px;min-height:0;gap:14px}
 .gallery-entry--motion .gallery-label:after,.gallery-entry--vfx .gallery-label:after{left:2px;bottom:3px;width:1.28em;max-width:100px;height:10px}
 @media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{filter:none}}
+
+/* Grain is applied to the actual painted glyph, not a clipped background box.
+   The generous filter region preserves handwritten overhangs on D. */
+.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;
+  color:var(--text);filter:url("assets/chalk/chalk-text.svg#wax");
+  letter-spacing:.01em;overflow:visible;
+  padding:.035em .13em .035em .07em;margin-inline:-.07em -.1em;
+}
+@media(forced-colors:active){.gallery-label .chalk-lettering,.category-header h1 .chalk-lettering{filter:none;color:CanvasText}}
