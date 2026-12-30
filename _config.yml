@@ -1,0 +1,5 @@
+title: C. AI Portfolio
+baseurl: /portfolio
+url: https://chime110.github.io
+exclude:
+  - README.md

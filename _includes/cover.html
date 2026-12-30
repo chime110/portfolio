@@ -1,0 +1,12 @@
+{%- assign cover = nil -%}
+{%- assign files = site.static_files | sort: "path" -%}
+{%- for file in files -%}
+  {%- assign bits = file.path | split: '/' -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if bits[1] == include.folder and bits.size == 3 and ext == '.html' and file.name != 'index.html' -%}
+    {%- assign cover = file -%}{%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if cover -%}
+<iframe src="{{ include.folder }}/{{ cover.name | uri_escape | escape }}" title="{{ cover.basename | replace: '-', ' ' | replace: '_', ' ' | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>
+{%- endif -%}

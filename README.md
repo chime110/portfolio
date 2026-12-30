@@ -1,10 +1,9 @@
-# Portfolio
+# C. AI Portfolio
 
-Personal portfolio — Motion Graphic and VFX.
+GitHub Pages generates the project lists at build time.
 
-- `index.html` — home page
-- `motion-graphic/index.html` — Motion Graphic category
-- `vfx/index.html` — VFX category
-- `style.css` — shared visual style
-
-Add project files under the relevant category folder and link them from that category page. All paths are relative so the site works on GitHub Pages without a backend.
+- Upload standalone HTML projects to `motion-graphic/` for 2D or `vfx/` for 3D.
+- Use a descriptive filename (e.g. `camera-study.html`). Hyphens/underscores become spaces in the title.
+- Keep the category's `index.html` intact. Supporting assets can live in subfolders.
+- Commit the upload on `main`. After GitHub Pages finishes deploying, the new card appears automatically. The first project in alphabetical filename order is the category's home preview.
+- Upload plain HTML without Jekyll front matter. The site listings use Jekyll; the artworks themselves are left untouched.

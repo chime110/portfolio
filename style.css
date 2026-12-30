@@ -91,3 +91,49 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
     inset:0;border:1px solid CanvasText;border-image:none
   }
 }
+
+/* 2D / 3D — live handwritten lettering remains crisp at all screen sizes. */
+.top nav a:first-child,.top nav a:nth-child(2){
+  width:auto; min-width:48px; height:auto; padding:0 7px 10px; font-size:clamp(28px,2.65vw,42px);line-height:1; background:none;
+  color:var(--text);
+}
+.top nav a:after{left:0;right:0;bottom:0;height:9px}
+.gallery-entry--motion .gallery-label,.gallery-entry--vfx .gallery-label{
+  display:flex;align-items:center;width:max-content;max-width:100%;height:auto;min-height:70px;gap:16px;
+  font-size:clamp(44px,5.5vw,78px);line-height:1.03;padding:0 0 19px;background:none;color:var(--text);
+}
+.gallery-entry--motion .gallery-label span,.gallery-entry--vfx .gallery-label span{
+  position:static;flex:0 0 clamp(44px,4.2vw,64px);width:clamp(44px,4.2vw,64px);height:34px;margin-top:3px;
+}
+.gallery-entry--motion .gallery-label:after,.gallery-entry--vfx .gallery-label:after{
+  left:1px;bottom:0;width:2.05em;min-width:0;max-width:108px;height:11px;
+}
+.category-motion .category-header h1,.category-vfx .category-header h1{
+  display:table;width:auto;height:auto;padding:0 7px 18px 0;font-size:clamp(70px,8.4vw,125px);line-height:.98;
+  background:var(--text) url("assets/concept/ink.webp") repeat;background-size:100px 100px;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.category-motion .category-header h1:after,.category-vfx .category-header h1:after{
+  content:"";width:80%;left:3%;height:12px;bottom:0;background:var(--underline) left center/100% 100% no-repeat;
+}
+.category-motion .project-card,.category-vfx .project-card{isolation:isolate;padding:4px;min-width:0}
+.category-vfx .project-card{grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr)}
+.category-vfx .project-preview{width:100%;aspect-ratio:16/9;background:var(--black);min-height:0}
+.category-vfx .project-card.chalk-frame:after,.category-vfx .empty.chalk-frame:after{
+  inset:-13px;background:none;border:74px solid transparent;
+  border-image:url("assets/concept/frame-original.svg") 115 stretch;
+}
+.gallery-entry--vfx .gallery-visual{padding:7px;overflow:visible}
+.gallery-entry--vfx .gallery-visual iframe{background:var(--black)}
+.project-info h2{overflow-wrap:anywhere}
+.project-card .project-info{min-width:0}
+@media(max-width:700px){
+ .top nav a:first-child,.top nav a:nth-child(2){font-size:30px;min-width:40px}
+ .gallery-entry--motion .gallery-label,.gallery-entry--vfx .gallery-label{font-size:56px;min-height:0}
+ .category-vfx .project-card{grid-template-columns:minmax(0,1fr)}
+ .category-vfx .project-preview{width:100%;max-width:none;margin:0}
+}
+@media(forced-colors:active){
+ .category-motion .category-header h1,.category-vfx .category-header h1{background:none;color:CanvasText}
+ .category-vfx .project-card.chalk-frame:after,.category-vfx .empty.chalk-frame:after{inset:0;border:1px solid CanvasText;border-image:none}
+}
