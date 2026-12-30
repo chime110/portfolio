@@ -7,10 +7,10 @@
   {%- if bits[1] == include.folder and bits.size == 3 and ext == '.html' and file.name != 'index.html' -%}
     {%- assign count = count | plus: 1 -%}
     {%- assign words = file.basename | replace: '-', ' ' | replace: '_', ' ' | split: ' ' -%}
-    {%- capture title -%}{%- for word in words -%}{{ word | capitalize }}{% unless forloop.last %} {% endunless %}{%- endfor -%}{%- endcapture -%}
+    {%- capture title -%}{%- for word in words -%}{{ word | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
     {%- assign href = file.name | uri_escape -%}
     <article class="project-card chalk-frame">
-      <div class="project-preview"><iframe src="{{ href | escape }}" title="{{ title | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe></div>
+      <div class="project-preview"><iframe {% if include.folder == 'vfx' and file.name == 'camera-site.html' %}data-webgl-src="{{ href | escape }}"{% else %}src="{{ href | escape }}"{% endif %} title="{{ title | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe></div>
       <div class="project-info"><h2><a href="{{ href | escape }}">{{ title | escape }}</a></h2>
       {% if file.name == 'umbrella-rain.html' %}<p>Canvas animation</p>{% endif %}
       <a class="project-open" href="{{ href | escape }}">{% if include.folder == 'motion-graphic' %}View animation{% else %}View project{% endif %} <span aria-hidden="true">↗</span></a></div>

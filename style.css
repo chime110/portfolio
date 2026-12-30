@@ -137,3 +137,5 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
  .category-motion .category-header h1,.category-vfx .category-header h1{background:none;color:CanvasText}
  .category-vfx .project-card.chalk-frame:after,.category-vfx .empty.chalk-frame:after{inset:0;border:1px solid CanvasText;border-image:none}
 }
+
+.preview-fallback{width:100%;height:100%;min-height:180px;display:grid;place-items:center;text-align:center;padding:20px;background:#080808;color:var(--muted);font-size:23px}
