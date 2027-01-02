@@ -9,4 +9,32 @@
 {%- endfor -%}
 {%- if cover -%}
 {% if include.folder == '3d' and cover.name == 'camera-site.html' %}<img class="project-poster" src="assets/camera/op-06.webp" alt="OP-06 camera" width="2048" height="1532" decoding="async">{% else %}<iframe src="{{ include.folder }}/{{ cover.name | uri_escape | escape }}" title="{{ cover.basename | replace: '-', ' ' | replace: '_', ' ' | escape }} preview" loading="lazy" sandbox="allow-scripts allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}
+{%- elsif include.folder == 'simulation' -%}
+<svg class="sim-placeholder" aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" stroke-dasharray=".1 6">
+<path d="M-10 90 C135 270 235 -155 410 102" stroke-dashoffset="0" opacity="0.38"/>
+<path d="M-10 99 C135 267 235 -131 410 111" stroke-dashoffset="1.72" opacity="0.46"/>
+<path d="M-10 108 C135 264 235 -107 410 120" stroke-dashoffset="3.44" opacity="0.53"/>
+<path d="M-10 117 C135 261 235 -83 410 129" stroke-dashoffset="5.16" opacity="0.61"/>
+<path d="M-10 126 C135 258 235 -59 410 138" stroke-dashoffset="6.88" opacity="0.68"/>
+<path d="M-10 135 C135 255 235 -35 410 147" stroke-dashoffset="8.6" opacity="0.74"/>
+<path d="M-10 144 C135 252 235 -11 410 156" stroke-dashoffset="10.32" opacity="0.80"/>
+<path d="M-10 153 C135 249 235 13 410 165" stroke-dashoffset="12.04" opacity="0.85"/>
+<path d="M-10 162 C135 246 235 37 410 174" stroke-dashoffset="13.76" opacity="0.90"/>
+<path d="M-10 171 C135 243 235 61 410 183" stroke-dashoffset="15.48" opacity="0.93"/>
+<path d="M-10 180 C135 240 235 85 410 192" stroke-dashoffset="17.2" opacity="0.96"/>
+<path d="M-10 189 C135 237 235 109 410 201" stroke-dashoffset="18.919999999999998" opacity="0.97"/>
+<path d="M-10 198 C135 234 235 133 410 210" stroke-dashoffset="20.64" opacity="0.98"/>
+<path d="M-10 207 C135 231 235 157 410 219" stroke-dashoffset="22.36" opacity="0.98"/>
+<path d="M-10 216 C135 228 235 181 410 228" stroke-dashoffset="24.08" opacity="0.96"/>
+<path d="M-10 225 C135 225 235 205 410 237" stroke-dashoffset="25.8" opacity="0.94"/>
+<path d="M-10 234 C135 222 235 229 410 246" stroke-dashoffset="27.52" opacity="0.90"/>
+<path d="M-10 243 C135 219 235 253 410 255" stroke-dashoffset="29.24" opacity="0.86"/>
+<path d="M-10 252 C135 216 235 277 410 264" stroke-dashoffset="30.96" opacity="0.81"/>
+<path d="M-10 261 C135 213 235 301 410 273" stroke-dashoffset="32.68" opacity="0.75"/>
+<path d="M-10 270 C135 210 235 325 410 282" stroke-dashoffset="34.4" opacity="0.69"/>
+<path d="M-10 279 C135 207 235 349 410 291" stroke-dashoffset="36.12" opacity="0.62"/>
+<path d="M-10 288 C135 204 235 373 410 300" stroke-dashoffset="37.839999999999996" opacity="0.55"/>
+<path d="M-10 297 C135 201 235 397 410 309" stroke-dashoffset="39.56" opacity="0.47"/>
+<path d="M-10 306 C135 198 235 421 410 318" stroke-dashoffset="41.28" opacity="0.39"/>
+</svg>
 {%- endif -%}

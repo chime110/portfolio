@@ -93,7 +93,7 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 }
 
 /* 2D / 3D — live handwritten lettering remains crisp at all screen sizes. */
-.top nav a:first-child,.top nav a:nth-child(2){
+.top nav a:nth-child(n){
   width:auto; min-width:48px; height:auto; padding:0 7px 10px; font-size:clamp(28px,2.65vw,42px);line-height:1; background:none;
   color:var(--text);
 }
@@ -128,7 +128,7 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 .project-info h2{overflow-wrap:anywhere}
 .project-card .project-info{min-width:0}
 @media(max-width:700px){
- .top nav a:first-child,.top nav a:nth-child(2){font-size:30px;min-width:40px}
+ .top nav a:nth-child(n){font-size:30px;min-width:40px}
  .gallery-entry--motion .gallery-label,.gallery-entry--vfx .gallery-label{font-size:56px;min-height:0}
  .category-vfx .project-card{grid-template-columns:minmax(0,1fr)}
  .category-vfx .project-preview{width:100%;max-width:none;margin:0}
@@ -179,3 +179,22 @@ nav a:after{height:10px;bottom:0;left:7%;right:9%}
 /* The handwritten D has a deliberately joined stem and bowl; keep all other glyphs in Caveat. */
 .chalk-lettering .chalk-d{display:inline-block;width:.65em;height:.84em;vertical-align:-.12em;font-size:inherit;font-style:normal;color:transparent;background:url("assets/chalk/letter-d.svg") center/100% 100% no-repeat;margin-left:.015em;overflow:visible}
 @media(forced-colors:active){.chalk-lettering .chalk-d{background:none;color:CanvasText;width:auto;height:auto;vertical-align:baseline;font-style:normal}}
+
+/* Three categories, with a portrait first cover and two landscape previews. */
+.top .wrap{flex-wrap:wrap}
+.gallery-entry--vfx:not(.gallery-entry--simulation)::before,
+.gallery-entry--vfx:not(.gallery-entry--simulation)::after{display:none}
+.gallery-entry--simulation .gallery-label{font-size:min(4.55vw,74px);gap:.2em}
+.gallery-entry--simulation .gallery-label:after{width:65%;max-width:none}
+.category-simulation .category-header h1{font-size:clamp(42px,15vw,112px)}
+.sim-placeholder{display:block;width:100%;height:100%;color:var(--text);background:radial-gradient(ellipse at center,#22251e,#0c0d0b)}
+@media(min-width:701px){
+ .gallery-grid{grid-template-columns:minmax(0,.65fr) repeat(2,minmax(0,1fr));--cover-h:min(59vh,36vw,570px)}
+ .gallery-entry--motion:before,.gallery-entry--motion:after{display:none}
+ .gallery-entry--simulation .gallery-label span{flex-basis:3.6vw;max-width:56px}
+}
+@media(max-width:700px){
+ .gallery-grid{grid-template-columns:minmax(0,1fr)}
+ .gallery-entry--simulation .gallery-label{font-size:min(13vw,56px)}
+ .top nav{gap:clamp(6px,4vw,22px)}
+}
